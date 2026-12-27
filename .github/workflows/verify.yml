@@ -1,0 +1,24 @@
+name: Archive verifier
+on:
+  pull_request:
+    paths: ["tools/**", ".github/workflows/verify.yml"]
+  push:
+    branches: [main, master]
+    paths: ["tools/**", ".github/workflows/verify.yml"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /tools/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tools -v

@@ -1,6 +1,6 @@
 # QQ Chat Exporter · macOS 分发记录
 
-[![Release](https://img.shields.io/github/v/release/YifanLiu-AI/mac-qq-exporter)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases) [![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-24292f)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) [![实验性](https://img.shields.io/badge/status-experimental-b36b00)](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)
+[![校验器测试](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml/badge.svg)](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml) [![Release](https://img.shields.io/github/v/release/YifanLiu-AI/mac-qq-exporter)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases) [![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-24292f)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) [![实验性](https://img.shields.io/badge/status-experimental-b36b00)](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)
 
 这里保存面向 Apple Silicon 的 QQ 聊天记录导出工具分发快照。仓库包括预构建的本地模块、依赖和启动器。需要研究实现或核对授权时，请先看上游 [NapCatQQ](https://github.com/NapNeko/NapCatQQ) 和 [qq-chat-exporter](https://github.com/shuakami/qq-chat-exporter)。
 
@@ -34,7 +34,7 @@ python3 tools/verify_release.py "$HOME/Downloads/NapCat-QCE-macOS-arm64-v5.5.64-
 python3 -m unittest discover -s tools -v
 ```
 
-测试使用公开的短字符串校验向量，覆盖内容变化、截断与多余字节。完整应用的源码构建链和第三方二进制来源尚未在此仓内逐项复现。
+测试覆盖公开校验向量、分块边界、内容变化、截断、多余字节和命令行退出码。CI 只检出校验工具，不运行客户端。完整应用的源码构建链和第三方二进制来源尚未在此仓内逐项复现。
 
 ## 兼容性与隐私
 
