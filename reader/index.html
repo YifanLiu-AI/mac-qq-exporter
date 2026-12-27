@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>聊天记录阅读器 · QQ Chat Exporter</title>
+  <style>/* READER_STYLES */</style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="brand">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="currentColor"/>
+          <path d="M8 10h13a6 6 0 0 1 0 12h-5l-6 5v-5H8z" fill="white"/>
+          <path d="M13 15h9m-9 3h5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/>
+        </svg>聊天记录阅读器
+      </span>
+      <div class="tools">
+        <span class="local">本机阅读</span>
+        <button id="clear" hidden>清空</button>
+        <button id="open" class="primary">打开文件</button>
+        <input id="file" type="file" hidden accept=".json,.txt">
+      </div>
+    </div>
+  </header>
+  <main>
+    <p id="error" role="alert" hidden></p>
+    <p id="progress" role="status" hidden>正在读取…</p>
+    <section id="welcome">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 288 157">
+          <ellipse cx="143" cy="138" rx="124" ry="7" fill="#d9e4f1"/>
+          <g transform="rotate(-9 102 75)">
+            <rect x="48" y="16" width="113" height="109" rx="13" fill="#3459b9"/>
+            <rect x="58" y="16" width="105" height="109" rx="12" fill="#547bea"/>
+            <path d="M77 16v109" stroke="#b4c8ff" stroke-width="2"/>
+            <rect x="89" y="34" width="54" height="26" rx="4" fill="#fff8e3"/>
+            <path d="M97 44h36m-36 6h21" stroke="#d5c08d" stroke-width="2"/>
+          </g>
+          <path d="M111 81h112v53l-16-13h-96z" fill="#24385d"/>
+          <rect x="105" y="68" width="126" height="54" rx="15" fill="#24385d"/>
+          <g fill="white"><circle cx="148" cy="96" r="4"/><circle cx="167" cy="96" r="4"/><circle cx="186" cy="96" r="4"/></g>
+          <path d="M222 21l4 13 12 4-12 4-4 13-4-13-12-4 12-4zm-29 16 2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#e5ab44"/>
+        </svg>
+      </div>
+      <h1>还记得那句话吗？</h1>
+      <p>找一段约定、一句鼓励，或一张照片前后的故事。<br>打开保存好的聊天记录，用几个字找回当时的对话。</p>
+      <div class="intro-actions">
+        <button id="choose" class="primary">选择 TXT 或 JSON</button>
+        <button id="sample">试试示例「北门」</button>
+      </div>
+      <p class="note">UTF-8 · 单份最多 16 MiB、5 万条 · 关闭页面后不会保留</p>
+      <details>
+        <summary>文件里需要哪些内容？</summary>
+        <p>TXT 支持「时间、内容」分段和普通逐行文字。JSON 可以是消息数组，也可以在最外层用 messages 保存它。每条有 text 或 content.text 即可。</p>
+        <pre>[{"time":"2026-04-17 20:09","sender":"小屿","text":"明早在北门见。"}]</pre>
+        <p>日期筛选使用原文日期。只有数字时间戳时按本机时区显示。附件以文字标注，阅读器不会打开外部资源。</p>
+      </details>
+    </section>
+    <section id="book" hidden aria-label="查询和阅读">
+      <div class="heading"><h1 id="title"></h1><span id="total"></span></div>
+      <div class="filters">
+        <label class="keyword"><span>关键词或发言人</span>
+          <input type="search" id="query" placeholder="试试地名、昵称或表情" autocomplete="off" maxlength="200">
+        </label>
+        <label><span>消息日期</span><input type="date" id="date" autocomplete="off"></label>
+        <button id="reset">重置筛选</button>
+      </div>
+      <div class="spread">
+        <section class="matches" aria-label="匹配列表">
+          <div class="row"><h2 id="count" role="status"></h2><small id="page"></small></div>
+          <div id="results"></div>
+          <div class="pages" id="pages" hidden><button id="back">上一页</button><button id="next">下一页</button></div>
+        </section>
+        <section class="reading" id="reading" aria-labelledby="where">
+          <div class="row"><h2 id="where">对话原文</h2>
+            <div class="steps"><button id="prevMsg">往前读</button><button id="nextMsg">往后读</button></div>
+          </div>
+          <div id="context"></div>
+          <button id="return" class="mobile">回到搜索结果</button>
+        </section>
+      </div>
+      <p class="note">按文件顺序显示 · 选中一条结果，可读前后各三条。上下文包含筛选范围以外的消息。</p>
+    </section>
+  </main>
+  <script id="example" type="application/json">EXAMPLE_JSON</script>
+  <script>/* READER_PARSER */</script>
+  <script>/* READER_UI */</script>
+</body>
+</html>
