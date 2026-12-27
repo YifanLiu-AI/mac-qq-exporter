@@ -1,205 +1,43 @@
-# mac-qq-exporter
+# QQ Chat Exporter · macOS 分发记录
 
-[![Release](https://img.shields.io/github/v/release/sudo-yf/mac-qq-exporter?display_name=tag)](https://github.com/sudo-yf/mac-qq-exporter/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-macOS-blue)](https://github.com/sudo-yf/mac-qq-exporter/releases/latest)
-[![Arch](https://img.shields.io/badge/arch-Apple%20Silicon-black)](https://github.com/sudo-yf/mac-qq-exporter/releases/latest)
-[![Status](https://img.shields.io/badge/status-experimental-orange)](https://github.com/sudo-yf/mac-qq-exporter/releases/latest)
+[![Release](https://img.shields.io/github/v/release/YifanLiu-AI/mac-qq-exporter)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases) [![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-24292f)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) [![实验性](https://img.shields.io/badge/status-experimental-b36b00)](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)
 
-面向 `Apple Silicon macOS` 的 QQ 聊天记录导出运行包仓库。  
-这不是上游开发源码仓库，而是一个 **可直接分发、安装、启动和恢复** 的 macOS 运行版。
+这里保存面向 Apple Silicon 的 QQ 聊天记录导出工具分发快照。仓库包括预构建的本地模块、依赖和启动器。需要研究实现或核对授权时，请先看上游 [NapCatQQ](https://github.com/NapNeko/NapCatQQ) 和 [qq-chat-exporter](https://github.com/shuakami/qq-chat-exporter)。
 
-它包含：
+## 核对手中的文件
 
-- `QCE Launcher.app` 双击启动器
-- `qce` CLI
-- `launcher-user.sh` 启动链
-- `prepare-local-qq-app.sh` 本地 `QQ.app` 副本注入逻辑
-- `qq-chat-exporter` 插件与静态资源
+以下记录对应 [v5.5.64-macos 的发布附件](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos)。GitHub 自动生成的源码压缩包与发布附件内容不同。
 
-## Release
+| 字段 | 值 |
+|---|---|
+| 附件 | `NapCat-QCE-macOS-arm64-v5.5.64-release.tar.gz` |
+| 大小 | 48,652,894 字节 |
+| SHA-256 | `34d4556c093b632a2056d471979b4c9ef9dbaea5b3c2aac2e2720298331d15a0` |
 
-当前推荐版本：
-
-- [V1.0001](https://github.com/sudo-yf/mac-qq-exporter/releases/tag/V1.0001)
-
-下载资产：
-
-- `NapCat-QCE-macOS-arm64-V1.0001.tar.gz`
-
-## 一键安装并启动
-
-如果本机已经 `gh auth login` 过，直接执行这一行：
+在仓库根目录使用 Python 3.9+。校验器逐块读取文件，无需联网、安装依赖、登录 QQ、解压或启动应用。
 
 ```bash
-curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
-  -H "Accept: application/vnd.github.raw" \
-  https://api.github.com/repos/sudo-yf/mac-qq-exporter/contents/scripts/install.sh | bash
+python3 tools/verify_release.py "$HOME/Downloads/NapCat-QCE-macOS-arm64-v5.5.64-release.tar.gz"
 ```
 
-它会自动完成：
+| 退出码 | 含义 |
+|---|---|
+| 0 | 显示 `MATCH v5.5.64-macos`，长度和摘要均匹配。 |
+| 1 | 文件不符，请先核对版本、来源及下载是否完整。 |
+| 2 | 路径或参数有误，或者文件不可读。 |
 
-- 下载当前 `main` 分支内容
-- 安装到 `~/Applications/QQ Chat Exporter/NapCat-QCE-macOS-arm64`
-- 创建 CLI：`~/.local/bin/qce`
-- 创建应用入口：`~/Applications/QCE Launcher.app`
-- 自动执行 `qce start`
+也可以用 macOS 自带的 `shasum -a 256 文件路径` 独立核验。摘要相符只能说明文件与这份记录一致，无法证明签名、授权或运行安全。
 
-如果以后改成公开仓库，可简化成：
+## 复现校验逻辑
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sudo-yf/mac-qq-exporter/main/scripts/install.sh | bash
+python3 -m unittest discover -s tools -v
 ```
 
-## 首次登录方式
+测试使用公开的短字符串校验向量，覆盖内容变化、截断与多余字节。完整应用的源码构建链和第三方二进制来源尚未在此仓内逐项复现。
 
-首次没有可复用登录态时，不会直接进入主页面，而是进入 QQ 登录流程。
+## 兼容性与隐私
 
-### 主页面
+[问题 #1](https://github.com/YifanLiu-AI/mac-qq-exporter/issues/1) 记录了扫码后页面跳转异常。文件匹配不能排除客户端兼容问题。请保留系统安全提示，只处理有权访问和导出的数据。
 
-- `http://127.0.0.1:40653/qce-v4-tool/`
-
-### 首次扫码登录页
-
-- `http://127.0.0.1:40654/login`
-
-当首次没有登录态时，优先打开：
-
-```text
-http://127.0.0.1:40654/login
-```
-
-这个页面会：
-
-- 只显示二维码
-- 自动刷新最新二维码
-- 登录成功后自动跳转到 QCE 主页面
-
-二维码原始文件同时保存在：
-
-```text
-~/Applications/QQ Chat Exporter/NapCat-QCE-macOS-arm64/cache/qrcode.png
-```
-
-## 适用范围
-
-- 系统：`macOS`
-- 架构：`Apple Silicon`
-- 状态：`experimental`
-- 依赖：本机已安装官方 QQ：
-
-```text
-/Applications/QQ.app
-```
-
-当前不承诺：
-
-- Intel Mac
-- Windows / Linux
-
-## Quick Start
-
-### 双击启动
-
-双击：
-
-```text
-~/Applications/QCE Launcher.app
-```
-
-### 命令行启动
-
-```bash
-~/.local/bin/qce start
-```
-
-如果 `~/.local/bin` 不在 `PATH`，加入：
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-### 常用命令
-
-```bash
-qce start
-qce stop
-qce open
-qce status
-qce logs
-qce rebuild
-qce prepare
-qce standalone
-qce path
-```
-
-## 运行机制
-
-这个版本不会直接修改系统 `/Applications/QQ.app`。
-
-启动时会：
-
-1. 检测本机 `QQ.app`
-2. 复制出本地运行副本
-3. 将 NapCat + QCE 运行时覆盖进副本
-4. 使用副本启动 QQ 与导出服务
-
-本地运行副本路径：
-
-```text
-~/Applications/QQ Chat Exporter/QQ-QCE-runtime.app
-```
-
-## 已验证内容
-
-基于干净环境和真实运行验证过：
-
-- 一条命令安装成功
-- 自动启动成功
-- `qce start` 可拉起 QQ / NapCat / QCE
-- `qq-chat-exporter` 插件可成功加载
-- `40653` 可监听
-- `40654/login` 可返回二维码网页
-- `http://127.0.0.1:40653/qce-v4-tool/` 可访问
-- auth 页面可访问
-- 静态资源、WebSocket、API 可访问
-
-## 已知事项
-
-- 首次没有登录态时，用户仍需自己用手机 QQ 扫码
-- 启动日志里可能出现 NapCat 的 QQ 架构兼容提示
-- 某些 QQ 大版本变更后，可能需要重新生成本地运行副本
-
-## 仓库内容说明
-
-这是一个 **可运行分发仓库**，不是最小源码差异仓库。
-
-因此仓库中保留了运行所需的：
-
-- `node_modules/`
-- `native/`
-- `static/`
-- `plugins/`
-- `QCE Launcher.app/`
-
-这样做的目的是保证从 Git 历史和 Release 资产本身就能恢复可运行状态，而不只是拿到不完整源码。
-
-## 恢复与重建
-
-如果本地运行副本损坏，可以删除：
-
-```text
-~/Applications/QQ Chat Exporter/QQ-QCE-runtime.app
-```
-
-然后重新运行：
-
-```bash
-qce start
-```
-
-CLI 会自动重新准备本地副本。
-
-## 致谢
-
-- [NapCatQQ](https://github.com/NapNeko/NapCatQQ)
-- [shuakami/qq-chat-exporter](https://github.com/shuakami/qq-chat-exporter)
+反馈时请提供 macOS 版本、芯片、应用版本、附件版本、校验结果和脱敏错误信息。不要上传聊天原文、二维码、个人标识、登录信息或完整运行目录。第三方组件沿用各自的授权条款。
