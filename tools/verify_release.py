@@ -1,4 +1,5 @@
-"""Read and verify the pinned distribution. Never extract or launch files."""
+"""核对 QQ Chat Exporter v5.5.64-macos 的下载文件。"""
+
 import argparse
 import hashlib
 from pathlib import Path
@@ -18,18 +19,29 @@ def verify(stream, size=SIZE, digest=DIGEST):
     return total == size and actual.hexdigest() == digest
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path)
-    path = parser.parse_args().archive
+    parser.add_argument("archive", type=Path, help="下载的 .tar.gz 文件路径")
+    path = parser.parse_args(argv).archive.expanduser()
     if not path.is_file():
-        parser.error("expected a regular file")
+        parser.error("找不到压缩包，请检查文件名和路径。")
     try:
+        size = path.stat().st_size
+        if size != SIZE:
+            print(
+                f"MISMATCH · 文件有 {size:,} 字节，预期 {SIZE:,} 字节。"
+                "请确认下载的是 v5.5.64-macos 的完整发布附件。"
+            )
+            return 1
         with path.open("rb") as stream:
             ok = verify(stream)
     except OSError as error:
         parser.error(str(error))
-    print("MATCH v5.5.64-macos" if ok else "MISMATCH: check version, size and SHA-256")
+    print(
+        "MATCH v5.5.64-macos"
+        if ok
+        else "MISMATCH · 文件大小相同，但内容与发布记录不同。"
+    )
     return 0 if ok else 1
 
 
