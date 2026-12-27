@@ -4,7 +4,7 @@
 
 **[下载离线阅读器](https://github.com/YifanLiu-AI/mac-qq-exporter/raw/refs/heads/main/Reader.html)** · [下载 Mac 导出工具](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) · [选哪种格式](#选哪种格式) · [常见问题](#常见问题)
 
-[![阅读器与文件校验测试](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml/badge.svg)](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml) [![Release](https://img.shields.io/github/v/release/YifanLiu-AI/mac-qq-exporter)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases) [![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-24292f)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) [![实验性](https://img.shields.io/badge/status-experimental-b36b00)](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)
+[![阅读器与文件校验测试](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml/badge.svg)](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml) [![Mac 版 v5.5.64](docs/badges/version.svg)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) [![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-24292f)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) [![实验性](https://img.shields.io/badge/status-experimental-b36b00)](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)
 
 [![点开含有北门的群聊消息，前一句在问集合时间，后一句在说怎么走。画面使用虚构示例。](docs/demos/reader.png)](examples/outing.json)
 

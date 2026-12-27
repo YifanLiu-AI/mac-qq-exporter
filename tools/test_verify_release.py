@@ -1,12 +1,26 @@
 import io
 import unittest
 
-from verify_release import main, verify
+from pathlib import Path
+from xml.etree import ElementTree
+
+from verify_release import DIGEST, SIZE, main, verify
 
 ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
 
 class ArchiveCheck(unittest.TestCase):
+    def test_badge_and_download_instructions_match_the_verifier(self):
+        root = Path(__file__).resolve().parents[1]
+        guide = (root / "README.md").read_text(encoding="utf-8")
+        badge = ElementTree.parse(root / "docs/badges/version.svg").getroot()
+        version = badge.findtext("{http://www.w3.org/2000/svg}title").split()[-1]
+        self.assertIn(f"/releases/tag/{version}-macos", guide)
+        self.assertIn(f"arm64-{version}-release.tar.gz", guide)
+        self.assertIn("docs/badges/version.svg", guide)
+        self.assertIn(f"{SIZE:,}", guide)
+        self.assertIn(DIGEST, guide)
+
     def test_explain_wrong_archive(self):
         from contextlib import redirect_stdout
 

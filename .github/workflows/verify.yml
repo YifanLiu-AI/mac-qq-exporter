@@ -1,10 +1,10 @@
 name: Reader and archive checks
 on:
   pull_request:
-    paths: ["tools/**", "reader/**", "examples/**", "Reader.html", ".github/workflows/verify.yml"]
+    paths: ["tools/**", "reader/**", "examples/**", "docs/badges/**", "README.md", "Reader.html", ".github/workflows/verify.yml"]
   push:
     branches: [main, master]
-    paths: ["tools/**", "reader/**", "examples/**", "Reader.html", ".github/workflows/verify.yml"]
+    paths: ["tools/**", "reader/**", "examples/**", "docs/badges/**", "README.md", "Reader.html", ".github/workflows/verify.yml"]
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,8 @@ jobs:
             /reader/
             /examples/
             /Reader.html
+            /docs/badges/
+            /README.md
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
