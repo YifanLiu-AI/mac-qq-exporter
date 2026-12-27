@@ -66,7 +66,13 @@ shasum -a 256 "$HOME/Downloads/NapCat-QCE-macOS-arm64-v5.5.64-release.tar.gz"
 <details>
 <summary>复现阅读器、跑测试和校验下载文件</summary>
 
-用 Python 3.12 和 Node.js 24，在项目根目录执行 `python3 -B tools/check.py`。它检查阅读器与源码是否一致，并运行消息解析和压缩包校验测试。无需安装第三方包。
+准备 Python 3.12 和 Node.js 24，在项目根目录运行下面一行。无需安装第三方包，也不会打开 QQ。
+
+```bash
+python3 -B tools/check.py
+```
+
+脚本先比对阅读器和源码，再跑 8 项附件校验测试和 8 项消息解析测试。两个测试组都通过时，分别能看到 `OK` 和 `pass 8`。Apple 芯片的 Mac 可以本地复跑同一条命令。[云端检查](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml)覆盖 Linux 与 Intel Mac。
 
 修改 [页面](reader/index.html)、[解析器](reader/archive.cjs)、[交互](reader/reader.js) 或[样式](reader/reader.css) 后，执行 `python3 tools/build_reader.py` 重新生成单文件。格式样例参考上游的 [TXT 导出器](https://github.com/shuakami/qq-chat-exporter/blob/master/qq-chat-export-core/src/text_exporter.rs) 和 [JSON 导出测试](https://github.com/shuakami/qq-chat-exporter/blob/master/qq-chat-export-core/tests/exporters.rs)。[场景和验收](docs/PRD.md)列出手动检查步骤。
 
