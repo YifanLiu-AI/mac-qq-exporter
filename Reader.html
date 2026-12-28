@@ -150,10 +150,11 @@ mark { background: #ffdf88; color: #4b3811; border-radius: 3px }
         <button id="choose" class="primary">选择 TXT 或 JSON</button>
         <button id="sample">试试示例「北门」</button>
       </div>
-      <p class="note">UTF-8 · 单份最多 16 MiB、5 万条 · 关闭页面后不会保留</p>
+      <p class="note">UTF-8 · 每份最多 16 MiB、5 万条消息 · TXT 另限 30 万行<br>关闭页面后不会保留</p>
       <details>
         <summary>文件里需要哪些内容？</summary>
-        <p>TXT 支持「时间、内容」分段和普通逐行文字。JSON 可以是消息数组，也可以在最外层用 messages 保存它。每条有 text 或 content.text 即可。</p>
+        <p>TXT 支持「时间、内容」分段和普通逐行文字。分段消息可跨多行，时间、正文和空行都计入 30 万行上限，末尾换行也会多算一行。</p>
+        <p>JSON 可以是消息数组，也可以在最外层用 messages 保存它。每条有 text 或 content.text 即可。</p>
         <pre>[{"time":"2026-04-17 20:09","sender":"小屿","text":"明早在北门见。"}]</pre>
         <p>日期筛选使用原文日期。只有数字时间戳时按本机时区显示。附件以文字标注，阅读器不会打开外部资源。</p>
       </details>
@@ -277,8 +278,11 @@ const Archive = (() => {
   'use strict'
   const MAX_BYTES = 16 * 1024 * 1024
   const MAX_ROWS = 50000
+  const MAX_TEXT_LINES = 300000
   const DAY = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?(?=[ T]|$)/
-  const TOO_LARGE = '这份记录超过 16 MiB 或 5 万条。请先按月份拆成小文件。'
+  const TOO_LARGE = '文件超过 16 MiB。请先按月份拆成小文件。'
+  const TOO_MANY_ROWS = '消息超过 5 万条。请先按月份拆成小文件。'
+  const TOO_MANY_LINES = 'TXT 超过 30 万行，空行也计入总数。请在两条消息之间拆分文件。'
   const NONE = '没有找到可读的消息。请换一份含文字的 TXT 或消息数组 JSON。'
   const pad = n => String(n).padStart(2, '0')
   const pick = (...args) => args.find(s => typeof s === 'string' && s.trim()) || ''
@@ -324,7 +328,7 @@ const Archive = (() => {
     catch { throw new Error('JSON 格式有误。请确认文件完整，或把普通文字保存为 TXT 再打开。') }
     const messages = Array.isArray(data) ? data : data?.messages
     if (!Array.isArray(messages)) throw new Error('需要消息数组，或包含 messages 数组的 JSON。')
-    if (messages.length > MAX_ROWS) throw new Error(TOO_LARGE)
+    if (messages.length > MAX_ROWS) throw new Error(TOO_MANY_ROWS)
     messages.forEach((item, index) => {
       if (typeof item === 'string' && item.trim()) return add('', '', item)
       const who = item?.sender
@@ -336,8 +340,9 @@ const Archive = (() => {
   }
 
   function fromText(source, add) {
-    const lines = source.split(/\r\n?|\n/)
-    if (lines.length > 300000) throw new Error(TOO_LARGE)
+    // One extra line detects overflow without allocating the rest of a large file.
+    const lines = source.split(/\r\n?|\n/, MAX_TEXT_LINES + 1)
+    if (lines.length > MAX_TEXT_LINES) throw new Error(TOO_MANY_LINES)
     // QCE groups a sender, time, optional type and multiline content in a record.
     const groups = []
     for (let i=0; i<lines.length; i++) {
@@ -349,7 +354,7 @@ const Archive = (() => {
       let first = label ? i-1 : i
       if (/^\[\d+\]$/.test(lines[first-1])) first--
       groups.push({ first, start, time: match[1], sender: label?.[1] || '' })
-      if (groups.length > MAX_ROWS) throw new Error(TOO_LARGE)
+      if (groups.length > MAX_ROWS) throw new Error(TOO_MANY_ROWS)
     }
     if (groups.length) {
       const end = lines.findIndex((line, i) => i > groups.at(-1).start &&
@@ -386,7 +391,7 @@ const Archive = (() => {
     if (!source.trim()) throw new Error(NONE)
     const rows = []
     function add(value, sender, text) {
-      if (rows.length >= MAX_ROWS) throw new Error(TOO_LARGE)
+      if (rows.length >= MAX_ROWS) throw new Error(TOO_MANY_ROWS)
       rows.push({ ...calendar(value), sender: sender.trim(), text })
     }
     if (/\.json$/i.test(name)) fromJSON(source, add)

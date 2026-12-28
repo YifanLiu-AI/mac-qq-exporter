@@ -82,9 +82,32 @@ test('do not return a partial archive after a malformed entry', () => {
 })
 
 test('apply limits before file I/O and during parsing', () => {
+  assert.doesNotThrow(() => checkFile('x.json', 16 * 1024 ** 2))
   assert.throws(() => checkFile('x.json', 16 * 1024 ** 2 + 1), /16 MiB/)
   assert.throws(() => load('文字\n'.repeat(50001), 'x.txt'), /5 万条/)
   assert.equal(load('a\n'.repeat(50000), 'x.txt').length, 50000)
+  assert.throws(() => load(JSON.stringify(Array(50001).fill('a'))), /消息超过 5 万条/)
+  assert.throws(() => load('时间：1\n内容：a\n'.repeat(50001), 'x.txt'), /消息超过 5 万条/)
+})
+
+test('TXT accepts 300000 lines in a single message and rejects one more line', () => {
+  const text = '时间：2026-04-17 20:09\r\n内容：集合' + '\r\n'.repeat(299998) + '北门'
+  const rows = load(text, 'x.TXT')
+  assert.equal(rows.length, 1)
+  assert.ok(rows[0].text.endsWith('北门'))
+  assert.throws(() => load(text + '\n', 'x.txt'), /TXT 超过 30 万行/)
+  assert.equal(load('\n'.repeat(300001) + '["北门"]')[0].text, '北门')
+})
+
+test('a short file with 43000 seven-line records reports only the TXT line limit', () => {
+  const segment = '小雨：\n时间：12:00\n内容：集合\n北门\n南门\n西门\n东门'
+  const text = Array(43000).fill(segment).join('\n')
+  assert.ok(Buffer.byteLength(text) < 16 * 1024 ** 2)
+  assert.throws(() => load(text, 'x.txt'), error => {
+    assert.match(error.message, /TXT 超过 30 万行/)
+    assert.doesNotMatch(error.message, /16 MiB|5 万条/)
+    return true
+  })
 })
 
 test('segmented exports preserve spaces, source order and explicit text', () => {

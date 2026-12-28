@@ -52,10 +52,11 @@
         <button id="choose" class="primary">选择 TXT 或 JSON</button>
         <button id="sample">试试示例「北门」</button>
       </div>
-      <p class="note">UTF-8 · 单份最多 16 MiB、5 万条 · 关闭页面后不会保留</p>
+      <p class="note">UTF-8 · 每份最多 16 MiB、5 万条消息 · TXT 另限 30 万行<br>关闭页面后不会保留</p>
       <details>
         <summary>文件里需要哪些内容？</summary>
-        <p>TXT 支持「时间、内容」分段和普通逐行文字。JSON 可以是消息数组，也可以在最外层用 messages 保存它。每条有 text 或 content.text 即可。</p>
+        <p>TXT 支持「时间、内容」分段和普通逐行文字。分段消息可跨多行，时间、正文和空行都计入 30 万行上限，末尾换行也会多算一行。</p>
+        <p>JSON 可以是消息数组，也可以在最外层用 messages 保存它。每条有 text 或 content.text 即可。</p>
         <pre>[{"time":"2026-04-17 20:09","sender":"小屿","text":"明早在北门见。"}]</pre>
         <p>日期筛选使用原文日期。只有数字时间戳时按本机时区显示。附件以文字标注，阅读器不会打开外部资源。</p>
       </details>
