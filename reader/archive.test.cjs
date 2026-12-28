@@ -86,3 +86,22 @@ test('apply limits before file I/O and during parsing', () => {
   assert.throws(() => load('文字\n'.repeat(50001), 'x.txt'), /5 万条/)
   assert.equal(load('a\n'.repeat(50000), 'x.txt').length, 50000)
 })
+
+test('segmented exports preserve spaces, source order and explicit text', () => {
+  const elements = [
+    {textElement: {content: '北门'}}, {text: ' '}, {data: {text: '08:30'}},
+    {image: 'asset.png'}, ' 👋'
+  ]
+  const rows = load(JSON.stringify({messages: [
+    {content: {elements}}, {content: {text: '优先显示原文', elements}},
+    {content: {elements: [{image:'asset.png'}], resources: [{}]}}
+  ]}))
+  assert.deepEqual(rows.map(x => x.text), ['北门 08:30 👋', '优先显示原文', '[附件]'])
+  assert.deepEqual(search(rows, '北门 08:30'), [0])
+})
+
+test('status-only messages stay placeholders when fragments are present', () => {
+  const content = {elements: [{text:'片段'}]}
+  const rows = load(JSON.stringify([{recalled:true, content}, {system:true, content}]))
+  assert.deepEqual(rows.map(x => x.text), ['[已撤回]', '[系统消息]'])
+})

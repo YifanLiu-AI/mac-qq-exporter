@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from verify_release import DIGEST, SIZE, main, verify
+from verify_release import DIGEST, SIZE, VERSION, check_archive, main, verify
 
 ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
@@ -62,6 +62,27 @@ class ArchiveCheck(unittest.TestCase):
         self.assertTrue(
             verify(io.BytesIO(data), len(data), hashlib.sha256(data).hexdigest())
         )
+
+    def test_size_mismatch_does_not_read_file_contents(self):
+        from unittest.mock import patch
+
+        with patch.object(Path, "open", side_effect=AssertionError("unexpected read")):
+            ok, details = check_archive(Path(__file__))
+        self.assertFalse(ok)
+        self.assertIn(VERSION, details)
+
+    def test_matching_file_is_read_only(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+
+        path = Path(__file__)
+        content = path.read_bytes()
+        with (
+            patch("verify_release.SIZE", len(content)),
+            patch("verify_release.DIGEST", sha256(content).hexdigest()),
+        ):
+            self.assertEqual(check_archive(path), (True, "MATCH " + VERSION))
+        self.assertEqual(path.read_bytes(), content)
 
     def test_command_line_rejects_unrelated_file(self):
         from pathlib import Path

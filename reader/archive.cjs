@@ -27,6 +27,23 @@ const Archive = (() => {
     return { day: '', time: raw }
   }
 
+  function messageText(item) {
+    const content = item?.content
+    const direct = pick(content?.text, content, item?.text, item?.message)
+    if (direct) return direct
+    // Respect explicit status markers before inspecting structured fragments.
+    if (item?.recalled === true) return '[已撤回]'
+    if (item?.system === true) return '[系统消息]'
+    const parts = Array.isArray(content?.elements) ? content.elements : []
+    const text = parts.map(part => {
+      const values = [part?.textElement?.content, part?.text, part?.data?.text, part]
+      return values.find(value => typeof value === 'string') || ''
+    }).join('')
+    if (text.trim()) return text
+    if (Array.isArray(content?.resources) && content.resources.length) return '[附件]'
+    return parts.length ? '[非文字消息]' : ''
+  }
+
   function fromJSON(source, add) {
     let data
     try { data = JSON.parse(source) }
@@ -36,17 +53,9 @@ const Archive = (() => {
     if (messages.length > MAX_ROWS) throw new Error(TOO_LARGE)
     messages.forEach((item, index) => {
       if (typeof item === 'string' && item.trim()) return add('', '', item)
-      const content = item?.content
       const who = item?.sender
       const name = pick(who?.name, who?.groupCard, who?.nickname, who, item?.name, item?.nickname)
-      let text = pick(content?.text, content, item?.text, item?.message)
-      if (!text && Array.isArray(content?.resources) && content.resources.length) {
-        text = '[附件]'
-      }
-      if (!text && (item?.system === true || item?.recalled === true ||
-          (Array.isArray(content?.elements) && content.elements.length))) {
-        text = item?.recalled ? '[已撤回]' : item?.system ? '[系统消息]' : '[非文字消息]'
-      }
+      const text = messageText(item)
       if (!text) throw new Error('第 ' + (index + 1) + ' 条缺少文字，请检查 content.text 或 text 字段。')
       add(item?.time || item?.timestamp || item?.date, name, text)
     })
