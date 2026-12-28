@@ -2,10 +2,7 @@
 
 **在 Apple 芯片的 Mac 上，把自己的 QQ 聊天记录保存成日后还能打开的文件。** 想保留图文排版可以选 HTML，想查找某一段对话可以选 TXT 或 JSON，需要做表格整理时可以选 Excel。
 
-[![Mac 版 v5.5.64](docs/badges/version.svg)](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos)
-[![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-24292f)](docs/PRD.md)
-[![实验版](https://img.shields.io/badge/status-experimental-b36b00)](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)
-[![文件校验与阅读测试](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml/badge.svg)](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml)
+[`Mac 版 v5.5.64`](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos)  [`macOS arm64`](docs/PRD.md)  [`实验版`](https://github.com/YifanLiu-AI/mac-qq-exporter/issues)  [`文件校验与阅读测试`](https://github.com/YifanLiu-AI/mac-qq-exporter/actions/workflows/verify.yml)
 
 [版本记录](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/v5.5.64-macos) · [选导出格式](#选导出格式) · [检查备份](#检查备份) · [离线阅读](#重读以前的消息) · [复现测试](docs/REPRODUCE.md)
 
@@ -41,7 +38,7 @@ GitHub 自动生成的 Source code 压缩包和发行附件内容不同。上面
 
 附带的 [Reader.html](https://github.com/YifanLiu-AI/mac-qq-exporter/raw/refs/heads/main/Reader.html) 可以直接在桌面浏览器中打开。它读取已经导出的文件，所有筛选都在本地完成。
 
-[![虚构的散步群聊。搜索北门，点开约定地点的消息查看前后的集合安排。](docs/demos/reader.png)](examples/outing.json)
+[示例记录 · 散步群聊](examples/outing.json)
 
 1. 点 **试试示例「北门」**。两条消息都提到了北门。
 2. 选择 2026 年 4 月 17 日。剩下的那条写着「明天早上 8:30」，前一句在问集合时间，后一句在说路线。

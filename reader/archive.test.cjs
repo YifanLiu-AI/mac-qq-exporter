@@ -128,3 +128,102 @@ test('status-only messages stay placeholders when fragments are present', () => 
   const rows = load(JSON.stringify([{recalled:true, content}, {system:true, content}]))
   assert.deepEqual(rows.map(x => x.text), ['[已撤回]', '[系统消息]'])
 })
+
+// Keep the portable reader's controls in the same test run as its parser.
+// Only the in-repository fictional example is loaded.
+function readerUI() {
+  const page = readFileSync(join(__dirname, 'index.html'), 'utf8')
+  const ui = { focused: null }
+  const node = () => ({
+    value: '', children: [], attributes: {},
+    append(...items) { this.children.push(...items) },
+    replaceChildren(...items) { this.children = items },
+    setAttribute(key, value) { this.attributes[key] = value },
+    querySelector(selector) {
+      return this.children.find(child => selector === '.current'
+        ? child.className === 'current' : child.attributes['aria-current'] === 'true')
+    },
+    focus() { ui.focused = this },
+    click() { this.clicked = true },
+    getBoundingClientRect() { return { top: 0 } },
+    scrollIntoView() {},
+  })
+  const controls = Object.fromEntries([...page.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, node()]))
+  controls.example.textContent = readFileSync(join(__dirname, '..', 'examples', 'outing.json'), 'utf8')
+  require('node:vm').runInNewContext(readFileSync(join(__dirname, 'reader.js'), 'utf8'), {
+    document: { getElementById: id => controls[id], createElement: node, createDocumentFragment: node },
+    window: { matchMedia: () => ({ matches: true }), addEventListener() {} },
+    Archive: require('./archive.cjs'), TextEncoder, DOMException, clearTimeout, setTimeout,
+  })
+  return { ui, controls }
+}
+
+test('reader restores keyboard focus after a result, empty filter and clear', () => {
+  const { ui, controls: c } = readerUI()
+  c.sample.onclick()
+  assert.equal(ui.focused, c.query)
+  assert.equal(c.query.value, '北门')
+  const hit = c.results.children[0]
+  hit.onclick()
+  assert.equal(ui.focused, c.reading)
+  c.return.onclick()
+  assert.equal(ui.focused, hit)
+  c.date.value = '1800-01-01'
+  c.date.onchange()
+  assert.equal(c.reading.hidden, true)
+  c.results.children[0].onclick()
+  assert.equal(c.reading.hidden, false)
+  assert.equal(c.date.value, '')
+  assert.equal(c.query.value, '')
+  assert.equal(ui.focused, c.query)
+  c.clear.onclick()
+  assert.equal(ui.focused, c.choose)
+  assert.equal(c.open.hidden, true)
+  assert.equal(c.context.children.length, 0)
+})
+
+test('reader offers retry without discarding the current selection on a bad file', async () => {
+  const { ui, controls: c } = readerUI()
+  c.sample.onclick()
+  const hit = c.results.children[0]
+  c.file.files = [{ name: 'not-text.mp4', size: 1 }]
+  await c.file.onchange()
+  assert.equal(c.failure.hidden, false)
+  assert.equal(c.progress.hidden, true)
+  assert.equal(c.results.children[0], hit)
+  assert.equal(ui.focused, c.retry)
+  c.retry.onclick()
+  assert.equal(c.file.clicked, true)
+  c.clear.onclick()
+  assert.equal(c.failure.hidden, true)
+})
+
+test('reader pagination, boundary controls and later file selections keep the active file', async () => {
+  const { ui, controls: c } = readerUI()
+  const text = Array.from({ length: 25 }, (_, i) => 'line ' + i).join('\n')
+  const bytes = Buffer.from(text)
+  c.file.files = [{ name: 'list.txt', size: bytes.length, arrayBuffer: async () => bytes }]
+  await c.file.onchange()
+  assert.equal(c.pages.hidden, false)
+  assert.equal(c.date.disabled, true)
+  assert.equal(c.results.children.length, 24)
+  c.next.onclick()
+  assert.equal(c.page.textContent, '2 / 2')
+  assert.equal(c.results.children.length, 1)
+  assert.equal(ui.focused, c.results.children[0])
+  c.prevMsg.onclick()
+  c.nextMsg.onclick()
+  assert.equal(ui.focused, c.prevMsg)
+  c.back.onclick()
+  assert.equal(c.page.textContent, '1 / 2')
+  assert.equal(ui.focused, c.results.children[0])
+  let finish
+  c.file.files = [{ name: 'slow.txt', size: 3, arrayBuffer: () => new Promise(resolve => { finish = resolve }) }]
+  const pending = c.file.onchange()
+  c.clear.onclick()
+  c.sample.onclick()
+  finish(Buffer.from('old'))
+  await pending
+  assert.equal(c.title.textContent, '周六散步小组')
+  assert.equal(c.query.value, '北门')
+})

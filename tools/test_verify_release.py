@@ -17,7 +17,11 @@ class ArchiveCheck(unittest.TestCase):
         version = badge.findtext("{http://www.w3.org/2000/svg}title").split()[-1]
         self.assertIn(f"/releases/tag/{version}-macos", guide)
         self.assertIn(f"arm64-{version}-release.tar.gz", guide)
-        self.assertIn("docs/badges/version.svg", guide)
+        self.assertIn(
+            f"[`Mac 版 {version}`](https://github.com/YifanLiu-AI/mac-qq-exporter/releases/tag/{version}-macos)",
+            guide,
+        )
+        self.assertNotIn("docs/badges/version.svg", guide)
         self.assertIn(f"{SIZE:,}", guide)
         self.assertIn(DIGEST, guide)
 

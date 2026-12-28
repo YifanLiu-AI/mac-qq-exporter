@@ -49,10 +49,8 @@
     $('where').textContent = index < 0 ? '对话原文' : '原文 · 第 ' + (index+1) + ' 条'
     $('prevMsg').disabled = index <= 0
     $('nextMsg').disabled = index < 0 || index >= rows.length-1
-    if (index < 0) {
-      panel.append(el('p','可以换一个词，或先清除日期再试。','empty'))
-      return
-    }
+    $('contextNote').hidden = $('reading').hidden = index < 0
+    if (index < 0) return
     for (const item of Archive.context(rows, index)) {
       const card = el('article', null, item.selected ? 'current' : '')
       const text = el('p')
@@ -60,7 +58,12 @@
       card.append(meta(item.row, item.index), text)
       if (item.row.text.length > 2000) {
         const show = el('button', '展开整条')
-        show.onclick = () => { text.textContent = item.row.text; show.remove() }
+        show.onclick = () => {
+          text.textContent = item.row.text
+          text.tabIndex = -1
+          text.focus()
+          show.remove()
+        }
         card.append(show)
       }
       panel.append(card)
@@ -78,7 +81,11 @@
     $('pages').hidden = matches.length <= PAGE
     $('back').disabled = offset === 0
     $('next').disabled = offset + PAGE >= matches.length
-    if (!matches.length) hits.append(el('p','试试更短的关键词，也可以直接搜发言人的名字。','empty'))
+    if (!matches.length) {
+      const all = el('button', '查看全部记录')
+      all.onclick = resetFilters
+      hits.append(all)
+    }
     selected = matches[offset] ?? -1
     for (const i of matches.slice(offset, offset+PAGE)) {
       const button = el('button',null,'hit')
@@ -89,7 +96,10 @@
         button.setAttribute('aria-current','true')
         selected = i
         readAt(i)
-        if (size.matches) $('reading').scrollIntoView({ block: 'start' })
+        if (size.matches) {
+          $('reading').focus({ preventScroll: true })
+          $('reading').scrollIntoView({ block: 'start' })
+        }
       }
       hits.append(button)
     }
@@ -106,7 +116,8 @@
 
   function notice(message = '') {
     $('error').textContent = message
-    $('error').hidden = !message
+    $('failure').hidden = !message
+    if (message) $('retry').focus()
   }
 
   function show(name, parsed, example = false) {
@@ -115,13 +126,14 @@
     $('total').textContent = (example ? '虚构示例 · ' : '') + rows.length + ' 条记录'
     $('welcome').hidden = true
     $('book').hidden = false
-    $('clear').hidden = false
+    $('open').hidden = $('clear').hidden = false
     $('date').value = ''
     $('query').value = example ? '北门' : ''
     $('date').disabled = !rows.some(r => r.day)
-    $('date').title = $('date').disabled ? '记录里没有识别到日期' : ''
+    $('dateLabel').textContent = $('date').disabled ? '无可用日期' : '消息日期'
     notice()
     filter()
+    $('query').focus()
   }
 
   function clear() {
@@ -136,7 +148,7 @@
     for (const id of ['title','total','page','count','results','context','where']) $(id).replaceChildren()
     $('welcome').hidden = false
     $('book').hidden = true
-    $('clear').hidden = true
+    $('open').hidden = $('clear').hidden = true
     notice()
   }
 
@@ -162,22 +174,45 @@
     }
   }
 
-  $('open').onclick = $('choose').onclick = () => $('file').click()
+  function resetFilters() {
+    $('query').value = ''
+    $('date').value = ''
+    filter()
+    $('query').focus()
+  }
+
+  function focusResult() {
+    const selectedResult = $('results').querySelector('[aria-current="true"]')
+    if (!selectedResult) return
+    selectedResult.focus({ preventScroll: true })
+    selectedResult.scrollIntoView({ block: 'nearest' })
+  }
+
+  $('retry').onclick = $('open').onclick = $('choose').onclick = () => $('file').click()
   $('sample').onclick = () => {
     generation++
     $('progress').hidden = true
     const bytes = new TextEncoder().encode($('example').textContent)
     show('周六散步小组', Archive.read('outing.json', bytes), true)
   }
-  $('clear').onclick = clear
+  $('clear').onclick = () => {
+    clear()
+    $('choose').focus()
+  }
   $('query').oninput = () => { clearTimeout(timer); timer = setTimeout(filter, 120) }
   $('date').onchange = filter
-  $('reset').onclick = () => { $('query').value = ''; $('date').value = ''; filter() }
-  $('back').onclick = () => { offset -= PAGE; displayPage() }
-  $('next').onclick = () => { offset += PAGE; displayPage() }
-  $('prevMsg').onclick = () => readAt(current-1)
-  $('nextMsg').onclick = () => readAt(current+1)
-  $('return').onclick = () => $('count').scrollIntoView({ block: 'start' })
+  $('reset').onclick = resetFilters
+  $('back').onclick = () => { offset -= PAGE; displayPage(); focusResult() }
+  $('next').onclick = () => { offset += PAGE; displayPage(); focusResult() }
+  $('prevMsg').onclick = () => {
+    readAt(current-1)
+    if ($('prevMsg').disabled) $('nextMsg').focus()
+  }
+  $('nextMsg').onclick = () => {
+    readAt(current+1)
+    if ($('nextMsg').disabled) $('prevMsg').focus()
+  }
+  $('return').onclick = focusResult
   window.addEventListener('pagehide', clear)
   clear()
 })()
